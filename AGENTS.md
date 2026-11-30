@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project decisions
+- Keep the Wawa Finance experience on the home page with same-page section links, and keep planning formulas in tested client-safe helpers so estimating never requires sending personal financial details.
