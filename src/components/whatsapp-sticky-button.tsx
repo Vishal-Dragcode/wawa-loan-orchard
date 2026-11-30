@@ -29,7 +29,7 @@ export function WhatsAppStickyButton() {
       {open ? (
         <div
           aria-label="WhatsApp quick assistant"
-          className="w-72 overflow-hidden rounded-2xl border border-border bg-white shadow-2xl sm:w-80"
+          className="ui-pop-bounce w-72 overflow-hidden rounded-2xl border border-border bg-white shadow-2xl sm:w-80"
           role="dialog"
         >
           <div className="wawa-gradient flex items-center justify-between gap-3 px-4 py-3 text-white">
@@ -39,7 +39,7 @@ export function WhatsAppStickyButton() {
               </span>
               <div>
                 <p className="font-display text-sm font-bold leading-tight">Wawa Finance Assist</p>
-                <p className="text-[11px] text-white/85">Pick a loan topic to share</p>
+                <p className="text-xs text-white/85">Pick a loan topic to share</p>
               </div>
             </div>
             <button
@@ -86,7 +86,7 @@ export function WhatsAppStickyButton() {
       <button
         aria-expanded={open}
         aria-label="Chat on WhatsApp"
-        className="group relative grid size-14 cursor-pointer place-items-center rounded-full bg-[#25D366] text-white shadow-[0_10px_25px_rgba(37,211,102,0.42)] transition-transform hover:scale-105 hover:bg-[#1ebe5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
+        className="ui-float-bounce ui-btn-bounce group relative grid size-14 cursor-pointer place-items-center rounded-full bg-[#25D366] text-white shadow-[0_10px_25px_rgba(37,211,102,0.42)] hover:bg-[#1ebe5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
         onClick={() => setOpen((prev) => !prev)}
         type="button"
       >

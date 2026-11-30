@@ -94,7 +94,14 @@ type CalculatorToolsProps = {
   termYears: number;
   onTermYearsChange: (value: number) => void;
   initialMode?: ToolMode;
+  variant?: "dark" | "light";
 };
+
+const modeOptions: Array<{ id: ToolMode; label: string }> = [
+  { id: "emi", label: "Estimate EMI" },
+  { id: "budget", label: "Plan a budget" },
+  { id: "eligibility", label: "Check eligibility" },
+];
 
 export function CalculatorTools({
   selectedProduct,
@@ -106,7 +113,9 @@ export function CalculatorTools({
   termYears,
   onTermYearsChange,
   initialMode = "emi",
+  variant = "dark",
 }: CalculatorToolsProps) {
+  const isLight = variant === "light";
   const [mode, setMode] = useState<ToolMode>(initialMode);
 
   useEffect(() => {
@@ -164,86 +173,106 @@ export function CalculatorTools({
 
   return (
     <section
-      className="scroll-mt-24 bg-gradient-to-br from-[#470922] via-[#5B0E2D] to-[#7A1837] py-12 text-white sm:py-14"
+      className={`scroll-mt-24 py-12 sm:py-14 ${
+        isLight
+          ? "border-b border-border bg-[#FFF9F5] text-foreground"
+          : "bg-gradient-to-br from-[#470922] via-[#5B0E2D] to-[#7A1837] text-white"
+      }`}
       id="tools"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-12">
           <div className="lg:sticky lg:top-28">
-            <p className="text-xs font-bold tracking-wider uppercase text-[#FFB07D]">
+            <p
+              className={`text-xs font-bold tracking-wider uppercase ${
+                isLight ? "text-accent" : "text-[#FFB07D]"
+              }`}
+            >
               Planning tools
             </p>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">
+            <h2
+              className={`mt-3 font-display text-2xl font-bold leading-tight sm:text-3xl lg:text-4xl ${
+                isLight ? "text-primary" : ""
+              }`}
+            >
               Put the monthly number in focus.
             </h2>
-            <p className="mt-4 max-w-xl text-base leading-7 text-white/85">
+            <p
+              className={`mt-4 max-w-xl text-base leading-7 ${
+                isLight ? "text-muted-foreground" : "text-white/85"
+              }`}
+            >
               Compare EMI, budget-based loan sizing and income eligibility locally in your browser.
               No personal details are submitted or saved.
             </p>
 
             <div
               aria-label="Choose a calculator"
-              className="mt-7 inline-flex flex-wrap gap-2 rounded-xl bg-white/10 p-1.5"
+              className={`mt-7 inline-flex flex-wrap gap-2 rounded-xl p-1.5 ${
+                isLight ? "border border-border bg-white shadow-2xs" : "bg-white/10"
+              }`}
               role="group"
             >
-              <Button
-                aria-pressed={mode === "emi"}
-                className={
-                  mode === "emi"
-                    ? "h-10 rounded-lg bg-[#EC742B] px-4 font-semibold text-white hover:bg-[#dc641d]"
-                    : "h-10 rounded-lg px-4 text-white hover:bg-white/15 hover:text-white"
-                }
-                onClick={() => setMode("emi")}
-                type="button"
-                variant="ghost"
-              >
-                Estimate EMI
-              </Button>
-              <Button
-                aria-pressed={mode === "budget"}
-                className={
-                  mode === "budget"
-                    ? "h-10 rounded-lg bg-[#EC742B] px-4 font-semibold text-white hover:bg-[#dc641d]"
-                    : "h-10 rounded-lg px-4 text-white hover:bg-white/15 hover:text-white"
-                }
-                onClick={() => setMode("budget")}
-                type="button"
-                variant="ghost"
-              >
-                Plan a budget
-              </Button>
-              <Button
-                aria-pressed={mode === "eligibility"}
-                className={
-                  mode === "eligibility"
-                    ? "h-10 rounded-lg bg-[#EC742B] px-4 font-semibold text-white hover:bg-[#dc641d]"
-                    : "h-10 rounded-lg px-4 text-white hover:bg-white/15 hover:text-white"
-                }
-                onClick={() => setMode("eligibility")}
-                type="button"
-                variant="ghost"
-              >
-                Check eligibility
-              </Button>
+              {modeOptions.map((option) => (
+                <Button
+                  aria-pressed={mode === option.id}
+                  className={
+                    mode === option.id
+                      ? "ui-btn-bounce h-10 rounded-lg bg-[#EC742B] px-4 font-semibold text-white hover:bg-[#dc641d]"
+                      : isLight
+                        ? "ui-btn-bounce h-10 rounded-lg px-4 text-primary hover:bg-brand-tint hover:text-primary"
+                        : "ui-btn-bounce h-10 rounded-lg px-4 text-white hover:bg-white/15 hover:text-white"
+                  }
+                  key={option.id}
+                  onClick={() => setMode(option.id)}
+                  type="button"
+                  variant="ghost"
+                >
+                  {option.label}
+                </Button>
+              ))}
             </div>
 
-            <div className="mt-7 rounded-2xl border border-white/15 bg-white/8 p-5 backdrop-blur-xs">
+            <div
+              className={`mt-7 rounded-2xl p-5 ${
+                isLight
+                  ? "border border-border bg-white shadow-xs"
+                  : "border border-white/15 bg-white/8 backdrop-blur-xs"
+              }`}
+            >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold tracking-wider uppercase text-[#FFB07D]">
+                <p
+                  className={`text-xs font-bold tracking-wider uppercase ${
+                    isLight ? "text-accent" : "text-[#FFB07D]"
+                  }`}
+                >
                   Active profile
                 </p>
-                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    isLight ? "bg-brand-tint text-primary" : "bg-white/15"
+                  }`}
+                >
                   {selectedProduct.typicalTenure}
                 </span>
               </div>
-              <p className="mt-2 font-display text-lg font-bold">{selectedProduct.name}</p>
-              <p className="mt-1 text-sm text-white/80">
+              <p className={`mt-2 font-display text-lg font-bold ${isLight ? "text-primary" : ""}`}>
+                {selectedProduct.name}
+              </p>
+              <p className={`mt-1 text-sm ${isLight ? "text-muted-foreground" : "text-white/80"}`}>
                 Illustrative market range: {selectedProduct.indicativeRateRange}
               </p>
-              <ul className="mt-4 grid gap-2 text-xs text-white/90">
+              <ul
+                className={`mt-4 grid gap-2 text-xs ${
+                  isLight ? "text-foreground" : "text-white/90"
+                }`}
+              >
                 {selectedProduct.highlights.map((tip) => (
                   <li className="flex items-center gap-2" key={tip}>
-                    <CheckCircle2 aria-hidden="true" className="size-3.5 shrink-0 text-[#FFB07D]" />
+                    <CheckCircle2
+                      aria-hidden="true"
+                      className={`size-3.5 shrink-0 ${isLight ? "text-accent" : "text-[#FFB07D]"}`}
+                    />
                     <span>{tip}</span>
                   </li>
                 ))}
@@ -251,7 +280,11 @@ export function CalculatorTools({
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-white/15 bg-background text-foreground shadow-2xl">
+          <div
+            className={`overflow-hidden rounded-2xl border bg-background text-foreground ${
+              isLight ? "border-border shadow-lg" : "border-white/15 shadow-2xl"
+            }`}
+          >
             <div className="grid md:grid-cols-[minmax(0,1.08fr)_minmax(270px,0.92fr)]">
               <div className="min-w-0 p-5 sm:p-7">
                 <div className="grid gap-5">
@@ -493,7 +526,7 @@ export function CalculatorTools({
               </div>
 
               <div className="flex min-w-0 flex-col justify-between border-t border-border bg-brand-tint p-5 md:border-l md:border-t-0 sm:p-7">
-                <div>
+                <div className="ui-enter" key={mode}>
                   <p className="text-xs font-bold tracking-wider uppercase text-primary">
                     {mode === "emi"
                       ? `Estimated EMI · ${selectedProduct.name}`
@@ -576,7 +609,7 @@ export function CalculatorTools({
 
                   <Button
                     asChild
-                    className="wawa-gradient wawa-gradient-hover mt-5 h-11 w-full rounded-full border-0 text-white shadow-sm"
+                    className="wawa-gradient wawa-gradient-hover ui-btn-bounce mt-5 h-11 w-full rounded-full border-0 text-white shadow-sm"
                   >
                     <a href="#credit-score">
                       Check credit readiness <ArrowRight aria-hidden="true" />
@@ -610,7 +643,7 @@ export function CalculatorTools({
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
                   {tenureComparisons.map((item) => (
                     <button
-                      className={`cursor-pointer rounded-xl border p-3.5 text-left transition-colors ${
+                      className={`ui-card-bounce cursor-pointer rounded-xl border p-3.5 text-left ${
                         item.isSelected
                           ? "border-accent bg-background shadow-sm ring-1 ring-accent/25"
                           : "border-border bg-background/75 hover:border-primary/40 hover:bg-background"
@@ -624,7 +657,7 @@ export function CalculatorTools({
                           {item.termYears} years
                         </span>
                         {item.isSelected ? (
-                          <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-white">
+                          <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-white">
                             Selected
                           </span>
                         ) : null}

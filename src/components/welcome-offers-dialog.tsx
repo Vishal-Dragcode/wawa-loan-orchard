@@ -153,11 +153,11 @@ function SpotlightCard({
 
   return (
     <article
-      className={`flex h-full flex-col overflow-hidden rounded-2xl border-2 ${borderClass} bg-white text-foreground shadow-2xl`}
+      className={`ui-pop-bounce ui-card-bounce flex h-full flex-col overflow-hidden rounded-2xl border-2 ${borderClass} bg-white text-foreground shadow-2xl`}
     >
       <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-gradient-to-r from-[#FFF9F4] to-white px-3.5 py-2">
         <div className="flex items-center gap-2">
-          <span className="wawa-gradient grid size-5 place-items-center rounded-md text-[11px] font-black text-white">
+          <span className="wawa-gradient grid size-5 place-items-center rounded-md text-xs font-black text-white">
             W
           </span>
           <span className="font-display text-xs font-extrabold tracking-tight">
@@ -165,7 +165,7 @@ function SpotlightCard({
             <span className="text-[#EC742B]">FINANCE</span>
           </span>
         </div>
-        <span className="rounded-full bg-[#FFF3EA] px-2.5 py-0.5 text-[10px] font-bold text-[#5B0E2D]">
+        <span className="rounded-full bg-[#FFF3EA] px-2.5 py-0.5 text-xs font-bold text-[#5B0E2D]">
           {card.eyebrow.split("·")[1]?.trim()}
         </span>
       </div>
@@ -173,10 +173,10 @@ function SpotlightCard({
       <div className="flex flex-1 flex-col p-3.5">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5">
           <div className="min-w-0">
-            <h3 className="font-display text-[15px] font-extrabold leading-snug text-[#5B0E2D] sm:text-base">
+            <h3 className="font-display text-base font-extrabold leading-snug text-[#5B0E2D]">
               {card.title}
             </h3>
-            <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">{card.subtitle}</p>
+            <p className="mt-0.5 text-xs leading-4 text-muted-foreground">{card.subtitle}</p>
           </div>
 
           {card.variant === "home" ? (
@@ -203,22 +203,22 @@ function SpotlightCard({
             <span className="font-display text-base font-black tracking-tight">
               {card.badgeBig}
             </span>
-            <span className="text-[10px] font-semibold opacity-95">{card.badgeSub}</span>
+            <span className="text-xs font-semibold opacity-95">{card.badgeSub}</span>
           </div>
-          <div className="flex items-center gap-2 text-[10px] font-semibold text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
             <span className="inline-flex items-center gap-1">
-              <BadgePercent aria-hidden="true" className="size-3 text-[#EC742B]" />
+              <BadgePercent aria-hidden="true" className="size-3.5 text-[#EC742B]" />
               Transparent ROI
             </span>
             <span className="inline-flex items-center gap-1">
-              <FileCheck2 aria-hidden="true" className="size-3 text-[#5B0E2D]" />
+              <FileCheck2 aria-hidden="true" className="size-3.5 text-[#5B0E2D]" />
               Quick Plan
             </span>
           </div>
         </div>
 
         <div className="mt-2.5 overflow-hidden rounded-xl border border-border">
-          <table className="w-full border-collapse text-center text-[11px]">
+          <table className="w-full border-collapse text-center text-xs">
             <thead>
               <tr className={tableHeaderClass}>
                 <th className="px-2 py-1 text-left font-bold">{card.tableHeaders[0]}</th>
@@ -229,16 +229,16 @@ function SpotlightCard({
             <tbody className="divide-y divide-border tabular-nums">
               {card.rows.map((row, idx) => (
                 <tr className={idx % 2 === 1 ? "bg-muted/45" : "bg-white"} key={row.score}>
-                  <td className="px-2 py-[3px] text-left font-bold text-foreground">{row.score}</td>
-                  <td className="px-2 py-[3px] font-semibold text-primary">{row.colA}</td>
-                  <td className="px-2 py-[3px] font-semibold text-[#EC742B]">{row.colB}</td>
+                  <td className="px-2 py-0.5 text-left font-bold text-foreground">{row.score}</td>
+                  <td className="px-2 py-0.5 font-semibold text-primary">{row.colA}</td>
+                  <td className="px-2 py-0.5 font-semibold text-[#EC742B]">{row.colB}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div className="mt-2.5 flex items-start gap-1.5 rounded-xl bg-[#FFF9F4] px-2.5 py-1.5 text-[10.5px] leading-4 text-muted-foreground">
+        <div className="mt-2.5 flex items-start gap-1.5 rounded-xl bg-[#FFF9F4] px-2.5 py-1.5 text-xs leading-4 text-muted-foreground">
           <ShieldCheck aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#EC742B]" />
           <span>{card.footnote}</span>
         </div>
@@ -297,15 +297,23 @@ export function WelcomeOffersDialog({
 
           <DialogPrimitive.Close
             aria-label="Close loan spotlight popup"
-            className="absolute -right-2 -top-2 z-20 grid size-9 cursor-pointer place-items-center rounded-full border border-border bg-white text-foreground shadow-xl transition-transform hover:scale-105 hover:bg-muted sm:-right-3.5 sm:-top-3.5 sm:size-10"
+            className="ui-btn-bounce absolute -right-2 -top-2 z-20 grid size-9 cursor-pointer place-items-center rounded-full border border-border bg-white text-foreground shadow-xl hover:bg-muted sm:-right-3.5 sm:-top-3.5 sm:size-10"
           >
             <X aria-hidden="true" className="size-4.5" />
           </DialogPrimitive.Close>
 
           <div className="no-scrollbar max-h-[82vh] overflow-y-auto px-0.5 py-0.5 md:max-h-none md:overflow-visible">
             <div className="grid items-stretch gap-4 md:grid-cols-2">
-              <SpotlightCard card={currentPair[0]} onSelectOffer={handleSelectOffer} />
-              <SpotlightCard card={currentPair[1]} onSelectOffer={handleSelectOffer} />
+              <SpotlightCard
+                card={currentPair[0]}
+                key={currentPair[0].id}
+                onSelectOffer={handleSelectOffer}
+              />
+              <SpotlightCard
+                card={currentPair[1]}
+                key={currentPair[1].id}
+                onSelectOffer={handleSelectOffer}
+              />
             </div>
           </div>
 

@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 
+import pageHeroBackground from "@/assets/roopa-page-hero-bg.jpg";
 import { WhatsAppStickyButton } from "@/components/whatsapp-sticky-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,7 +33,13 @@ const primaryPages = [
   { label: "Contact", to: "/contact" as const },
 ];
 
-export function BrandMark({ light = false }: { light?: boolean }) {
+export function BrandMark({
+  light = false,
+  showTagline = false,
+}: {
+  light?: boolean;
+  showTagline?: boolean;
+}) {
   return (
     <Link
       aria-label="Wawa Finance home"
@@ -51,13 +58,15 @@ export function BrandMark({ light = false }: { light?: boolean }) {
           <span className={light ? "text-white" : "text-[#5B0E2D]"}>WAWA</span>{" "}
           <span className={light ? "text-[#FF9E64]" : "text-[#EC742B]"}>FINANCE</span>
         </span>
-        <span
-          className={`mt-0.5 text-[10px] font-medium italic ${
-            light ? "text-white/75" : "text-muted-foreground"
-          }`}
-        >
-          It&apos;s All About Clarity
-        </span>
+        {showTagline ? (
+          <span
+            className={`mt-0.5 text-xs font-medium italic ${
+              light ? "text-white/75" : "text-muted-foreground"
+            }`}
+          >
+            It&apos;s All About Clarity
+          </span>
+        ) : null}
       </span>
     </Link>
   );
@@ -65,15 +74,59 @@ export function BrandMark({ light = false }: { light?: boolean }) {
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navVisible, setNavVisible] = useState(true);
+  const lastScrollYRef = useRef(0);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  useEffect(() => {
+    setNavVisible(true);
+    setMenuOpen(false);
+    lastScrollYRef.current = typeof window !== "undefined" ? window.scrollY : 0;
+  }, [pathname]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    lastScrollYRef.current = window.scrollY;
+
+    function handleScroll() {
+      const currentY = Math.max(0, window.scrollY);
+      if (currentY <= 56) {
+        setNavVisible(true);
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      const delta = currentY - lastScrollYRef.current;
+      if (delta > 6) {
+        setNavVisible(false);
+        setMenuOpen(false);
+        lastScrollYRef.current = currentY;
+      } else if (delta < -6) {
+        setNavVisible(true);
+        lastScrollYRef.current = currentY;
+      }
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const isToolsActive = pathname === "/tools" || pathname === "/credit-score";
   const isAboutActive = pathname === "/about";
   const isGuidesActive = pathname === "/insights" || pathname === "/credit-score";
 
   return (
-    <header className="pointer-events-none fixed left-0 right-0 top-0 z-40 px-4 pt-3.5 sm:px-6 lg:px-8">
-      <div className="pointer-events-auto mx-auto flex min-h-[62px] max-w-6xl items-center justify-between gap-4 rounded-full border border-border/80 bg-white px-5 py-2 shadow-[0_8px_30px_rgb(91,14,45,0.09)] sm:px-7">
+    <header
+      className={`pointer-events-none fixed left-0 right-0 top-0 z-40 px-4 pt-3.5 transition-[translate,transform,opacity] duration-300 ease-out sm:px-6 lg:px-8 ${
+        navVisible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
+      }`}
+    >
+      <div
+        className={`${
+          navVisible ? "pointer-events-auto" : "pointer-events-none"
+        } mx-auto flex min-h-[62px] max-w-6xl items-center justify-between gap-4 rounded-full border border-border/80 bg-white px-5 py-2 shadow-[0_8px_30px_rgb(91,14,45,0.09)] sm:px-7`}
+      >
         <BrandMark />
 
         <nav
@@ -213,7 +266,7 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2">
           <Button
             asChild
-            className="wawa-gradient wawa-gradient-hover hidden h-10 rounded-full border-0 px-6 text-xs font-extrabold tracking-wider uppercase text-white shadow-sm lg:inline-flex"
+            className="wawa-gradient wawa-gradient-hover ui-btn-bounce hidden h-10 rounded-full border-0 px-6 text-xs font-extrabold tracking-wider uppercase text-white shadow-sm lg:inline-flex"
           >
             <Link to="/tools">Compare Loans</Link>
           </Button>
@@ -279,10 +332,10 @@ export function SiteFooter() {
         <div className="grid gap-7 md:grid-cols-[minmax(0,1.25fr)_1fr_0.95fr] md:items-start lg:gap-10">
           <div className="max-w-md">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <BrandMark light />
+              <BrandMark light showTagline />
               <Button
                 asChild
-                className="h-8 rounded-full border-0 bg-[#EC742B] px-4 text-[11px] font-bold tracking-wide uppercase text-white shadow-sm hover:bg-[#dc641d]"
+                className="h-9 rounded-full border-0 bg-[#EC742B] px-4 text-xs font-bold tracking-wide uppercase text-white shadow-sm hover:bg-[#dc641d]"
               >
                 <Link to="/tools">
                   Calculators <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -290,18 +343,18 @@ export function SiteFooter() {
               </Button>
             </div>
 
-            <p className="mt-3 text-xs leading-5 text-white/80 sm:text-sm sm:leading-6">
+            <p className="mt-3 text-sm leading-6 text-white/80">
               Explore loan options, calculate EMIs and income eligibility privately in your browser,
               and compare lender terms with confidence.
             </p>
 
             <div className="mt-3 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-2.5 py-0.5 text-[11px] font-semibold text-white/90">
-                <ShieldCheck aria-hidden="true" className="size-3 text-[#FF9E64]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-xs font-semibold text-white/90">
+                <ShieldCheck aria-hidden="true" className="size-3.5 text-[#FF9E64]" />
                 100% Browser-Local
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-2.5 py-0.5 text-[11px] font-semibold text-white/90">
-                <Calculator aria-hidden="true" className="size-3 text-[#FF9E64]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-xs font-semibold text-white/90">
+                <Calculator aria-hidden="true" className="size-3.5 text-[#FF9E64]" />
                 Zero Data Collected
               </span>
             </div>
@@ -311,7 +364,7 @@ export function SiteFooter() {
             <p className="font-display text-xs font-bold tracking-wider uppercase text-[#FFB07D]">
               Loan Calculators
             </p>
-            <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs sm:text-sm">
+            <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
               {loanProducts.map((product) => (
                 <Link
                   className="inline-flex items-center gap-1.5 text-left text-white/80 transition-colors hover:text-[#FF9E64]"
@@ -330,7 +383,7 @@ export function SiteFooter() {
             <p className="font-display text-xs font-bold tracking-wider uppercase text-[#FFB07D]">
               Explore
             </p>
-            <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs sm:text-sm">
+            <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
               {primaryPages.map((item) => (
                 <Link
                   className="text-white/80 transition-colors hover:text-[#FF9E64]"
@@ -344,7 +397,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <p className="mt-5 rounded-lg border border-white/10 bg-black/20 px-3.5 py-2 text-[11px] leading-4 text-white/70">
+        <p className="mt-5 rounded-lg border border-white/10 bg-black/20 px-3.5 py-2 text-xs leading-5 text-white/75">
           <span className="font-semibold text-white/90">Disclaimer:</span> Calculator figures and
           indicative rate ranges are for general planning only—not financial advice or a loan offer.
           Rates and approval are set by the lender.
@@ -352,7 +405,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/12">
-        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-3 text-[11px] text-white/70 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
+        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-3 text-xs text-white/75 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
           <span>© {new Date().getFullYear()} Wawa Finance. All rights reserved.</span>
           <span className="font-medium text-white/85">Clear choices. Confident next steps.</span>
         </div>
@@ -365,35 +418,27 @@ export function PageBanner({
   eyebrow,
   title,
   description,
-  currentPage,
 }: {
   eyebrow: string;
   title: string;
   description: string;
-  currentPage: string;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-[#FFF5EC] via-[#FFF9F4] to-white pb-10 pt-24 sm:pb-12 sm:pt-28">
-      <div
+    <section className="relative overflow-hidden border-b border-white/15 bg-[#2A0615] pb-12 pt-28 text-white sm:pb-14 sm:pt-32">
+      <img
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 right-1/4 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(236,116,43,0.12)_0%,transparent_70%)]"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center select-none"
+        src={pageHeroBackground}
       />
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-4 flex items-center gap-2 text-xs font-medium text-muted-foreground"
-        >
-          <Link className="transition-colors hover:text-primary" to="/">
-            Home
-          </Link>
-          <span>/</span>
-          <span className="font-semibold text-accent">{currentPage}</span>
-        </nav>
-        <p className="text-xs font-bold tracking-wider uppercase text-accent">{eyebrow}</p>
-        <h1 className="mt-2.5 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-primary sm:text-4xl lg:text-5xl">
+      <div className="relative mx-auto max-w-4xl px-5 text-center sm:px-8 lg:px-10" key={title}>
+        <p className="ui-enter text-xs font-bold tracking-wider uppercase text-[#FFB07D]">
+          {eyebrow}
+        </p>
+        <h1 className="ui-enter mx-auto mt-2.5 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
           {title}
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+        <p className="ui-enter-delayed mx-auto mt-4 max-w-2xl text-base leading-7 text-white/90 sm:text-lg">
           {description}
         </p>
       </div>
@@ -439,7 +484,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <SiteHeader />
       <WhatsAppStickyButton />
       <Link
-        className="wawa-gradient wawa-gradient-hover fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 transform-gpu items-center gap-2 rounded-l-xl px-4 py-2.5 text-xs font-bold text-white shadow-lg md:inline-flex"
+        className="wawa-gradient wawa-gradient-hover ui-btn-bounce fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 transform-gpu items-center gap-2 rounded-l-xl px-4 py-2.5 text-xs font-bold text-white shadow-lg md:inline-flex"
         to="/tools"
       >
         <Send aria-hidden="true" className="size-3.5" />
@@ -447,7 +492,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       </Link>
       <button
         aria-label="Scroll back to top"
-        className={`wawa-gradient wawa-gradient-hover fixed bottom-5 right-5 z-40 grid size-11 cursor-pointer place-items-center rounded-full text-white shadow-lg transition-all duration-300 transform-gpu ${
+        className={`wawa-gradient wawa-gradient-hover ui-btn-bounce fixed bottom-5 right-5 z-40 grid size-11 cursor-pointer place-items-center rounded-full text-white shadow-lg transition-all duration-300 transform-gpu ${
           showBackToTop
             ? "pointer-events-auto translate-y-0 opacity-100"
             : "pointer-events-none translate-y-4 opacity-0"
@@ -458,7 +503,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         <ArrowUp aria-hidden="true" className="size-5" />
       </button>
       <main className="flex-1" id="main">
-        {children}
+        <div className="ui-page-enter" key={pathname}>
+          {children}
+        </div>
       </main>
       <SiteFooter />
     </div>

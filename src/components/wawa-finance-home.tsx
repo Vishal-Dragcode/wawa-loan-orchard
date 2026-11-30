@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -9,13 +9,14 @@ import {
   Gauge,
   HandCoins,
   Landmark,
+  Mail,
   ShieldCheck,
   Sparkles,
   TrendingDown,
-  Users,
 } from "lucide-react";
 
 import homeBuyers from "@/assets/wawa-homebuyers.jpg";
+import heroBackground from "@/assets/roopa-hero-bg.jpg";
 import { CalculatorTools } from "@/components/calculator-tools";
 import { CreditScoreGuide } from "@/components/credit-score-guide";
 import { WelcomeOffersDialog } from "@/components/welcome-offers-dialog";
@@ -40,7 +41,7 @@ import { getElementScrollTargetY, prefersReducedMotion } from "@/lib/smooth-scro
 
 export function ScrollReveal({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(true);
+  const [revealState, setRevealState] = useState<"idle" | "armed" | "shown">("idle");
 
   useEffect(() => {
     const el = ref.current;
@@ -49,30 +50,31 @@ export function ScrollReveal({ children }: { children: ReactNode }) {
     }
 
     const rect = el.getBoundingClientRect();
-    if (rect.top <= window.innerHeight * 0.95) {
-      return;
+    if (rect.top <= window.innerHeight * 0.94) {
+      const frame = window.requestAnimationFrame(() => setRevealState("shown"));
+      return () => window.cancelAnimationFrame(frame);
     }
 
-    setVisible(false);
+    setRevealState("armed");
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
+          setRevealState("shown");
           observer.disconnect();
         }
       },
-      { threshold: 0.06, rootMargin: "0px 0px -40px 0px" },
+      { threshold: 0.06, rootMargin: "0px 0px -20px 0px" },
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  const revealClass =
+    revealState === "armed" ? "reveal-armed" : revealState === "shown" ? "reveal-shown" : "";
+
   return (
-    <div
-      className={`reveal-section ${visible ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}
-      ref={ref}
-    >
+    <div className={`reveal-section ${revealClass}`} ref={ref}>
       {children}
     </div>
   );
@@ -92,10 +94,10 @@ export function SectionHeading({
   return (
     <div className={centered ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
       <p className="text-xs font-bold tracking-wider uppercase text-accent">{eyebrow}</p>
-      <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-primary sm:text-4xl">
+      <h2 className="mt-3 font-display text-2xl font-bold leading-tight text-primary sm:text-3xl lg:text-4xl">
         {title}
       </h2>
-      <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">{description}</p>
+      <p className="mt-4 text-base leading-7 text-muted-foreground">{description}</p>
     </div>
   );
 }
@@ -115,39 +117,35 @@ function Hero({
   ];
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5EC] via-[#FFF9F4] to-white pb-12 pt-24 sm:pb-14 sm:pt-28">
-      <div
+    <section className="relative flex min-h-[560px] items-center overflow-hidden bg-[#FAF3EB] pb-12 pt-28 sm:min-h-[620px] sm:pb-16 sm:pt-32">
+      <img
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-1/3 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(236,116,43,0.12)_0%,transparent_70%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-10 size-[380px] rounded-full bg-[radial-gradient(circle,rgba(91,14,45,0.09)_0%,transparent_70%)]"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55 select-none"
+        src={heroBackground}
       />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14 lg:px-10">
-        <div className="min-w-0">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#EC742B]/20 bg-[#FFF3EA] px-4 py-2 text-xs font-semibold text-[#EC742B] shadow-2xs">
-            <Users aria-hidden="true" className="size-4 shrink-0" />
-            <span>Your Trusted Partner in Loan Solutions</span>
+      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-12 lg:px-10">
+        <div className="ui-enter min-w-0">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#5B0E2D]/15 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#5B0E2D] shadow-2xs">
+            <span aria-hidden="true" className="size-2 rounded-full bg-[#EC742B]" />
+            <span>Wawa Finance · Private Loan Advisory</span>
           </div>
 
-          <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.07] tracking-tight sm:text-5xl lg:text-[3.4rem]">
-            <span className="block text-[#5B0E2D]">Compare Best</span>
-            <span className="block text-[#5B0E2D]">Loan Offer</span>
-            <span className="block text-[#EC742B]">With Lowest</span>
-            <span className="block text-[#EC742B]">Interest Rate</span>
+          <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-5xl lg:text-[3.25rem]">
+            <span className="block text-[#5B0E2D]">Compare Smarter Loans</span>
+            <span className="block text-[#EC742B]">With Transparent Terms.</span>
           </h1>
 
-          <p className="mt-5 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">
-            Compare top loan options instantly, estimate monthly EMIs, check income eligibility, and
-            plan the right financing path tailored to your goals.
+          <p className="mt-5 max-w-xl text-base font-normal leading-7 text-[#3E2F36] sm:text-[17px]">
+            Compare indicative market rates, calculate exact monthly EMIs, and estimate income-based
+            eligibility—run locally in your browser with zero forms or spam.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+          <div className="mt-7 flex flex-wrap items-center gap-3.5">
             <Button
               asChild
-              className="wawa-gradient wawa-gradient-hover h-12 rounded-full border-0 px-7 text-sm font-bold text-white shadow-md"
+              className="wawa-gradient wawa-gradient-hover ui-btn-bounce h-12 rounded-full border-0 px-7 text-sm font-bold text-white shadow-md"
             >
               <a href="#products">
                 Explore Loan Options <ArrowRight aria-hidden="true" />
@@ -155,53 +153,68 @@ function Hero({
             </Button>
             <Button
               asChild
-              className="h-12 rounded-full border-[#5B0E2D]/25 bg-white px-6 text-sm font-bold text-[#5B0E2D] hover:bg-[#FFF4EC] hover:text-[#5B0E2D]"
+              className="ui-btn-bounce h-12 rounded-full border-[#5B0E2D]/20 bg-white/95 px-6 text-sm font-bold text-[#5B0E2D] shadow-2xs hover:bg-[#FFF4EC] hover:text-[#5B0E2D]"
               variant="outline"
             >
               <a href="#tools">
                 <Calculator aria-hidden="true" />
-                EMI &amp; Eligibility Tools
+                Launch Calculators
               </a>
             </Button>
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs font-medium text-[#5B0E2D]/85">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck aria-hidden="true" className="size-3.5 text-[#EC742B]" />
+              Zero personal data collected
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check aria-hidden="true" className="size-3.5 text-[#EC742B]" />
+              No hard credit inquiry
+            </span>
+          </div>
+
+          <div className="ui-card-bounce mt-7 grid grid-cols-2 divide-y divide-[#EDE3E7] overflow-hidden rounded-2xl border border-[#5B0E2D]/12 bg-white/95 shadow-xs sm:grid-cols-4 sm:divide-x sm:divide-y-0">
             {heroHighlights.map((stat) => (
-              <div
-                className="rounded-xl border border-border/90 bg-white/90 px-3 py-2.5 shadow-2xs"
-                key={stat.label}
-              >
-                <p className="font-display text-base font-extrabold text-primary">{stat.value}</p>
+              <div className="px-4 py-3" key={stat.label}>
+                <p className="font-display text-base font-extrabold tabular-nums text-[#5B0E2D]">
+                  {stat.value}
+                </p>
                 <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">{stat.label}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-xl">
-          <div
-            aria-hidden="true"
-            className="wawa-dot-grid pointer-events-none absolute -left-5 -top-5 size-28 rounded-xl opacity-80"
-          />
-          <div
-            aria-hidden="true"
-            className="wawa-dot-grid pointer-events-none absolute -bottom-5 -right-5 size-28 rounded-xl opacity-80"
-          />
+        <div className="ui-enter-delayed relative mx-auto w-full max-w-xl rounded-3xl border border-[#5B0E2D]/12 bg-white/95 p-4 shadow-[0_24px_60px_rgba(91,14,45,0.12)] backdrop-blur-md sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#EDE3E7] pb-3.5">
+            <div>
+              <p className="text-[11px] font-bold tracking-wider uppercase text-[#EC742B]">
+                Loan Route Directory
+              </p>
+              <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                Select a financing goal to model numbers
+              </p>
+            </div>
+            <span className="shrink-0 rounded-full bg-[#FFF4EC] px-3 py-1 text-[11px] font-bold text-[#5B0E2D]">
+              6 Routes
+            </span>
+          </div>
 
-          <div className="relative grid grid-cols-3 gap-3 sm:gap-4">
+          <div className="relative grid grid-cols-3 gap-2.5 sm:gap-3.5">
             {heroShowcaseTiles.map((tile, index) => {
               if ("isCenter" in tile) {
                 return (
                   <div
-                    className="flex items-center justify-center p-2"
+                    className="flex items-center justify-center p-1"
                     key={`center-emblem-${index}`}
                   >
                     <a
                       aria-label="Jump to Wawa Finance calculators"
-                      className="grid size-24 place-items-center rounded-full border border-border bg-white shadow-[0_14px_34px_rgba(91,14,45,0.16)] transition-transform hover:scale-105 sm:size-28"
+                      className="ui-float-bounce ui-btn-bounce grid size-22 place-items-center rounded-full border border-[#EDE3E7] bg-[#FFFBF8] shadow-[0_10px_28px_rgba(91,14,45,0.14)] sm:size-26"
                       href="#tools"
                     >
-                      <span className="wawa-gradient grid size-18 place-items-center rounded-full p-[3px] sm:size-22">
+                      <span className="wawa-gradient grid size-17 place-items-center rounded-full p-[3px] sm:size-20">
                         <span className="flex h-full w-full flex-col items-center justify-center rounded-full bg-white leading-none">
                           <span className="bg-gradient-to-br from-[#5B0E2D] to-[#EC742B] bg-clip-text font-display text-2xl font-black tracking-tight text-transparent sm:text-3xl">
                             W
@@ -219,7 +232,7 @@ function Hero({
               const Icon = tile.icon;
               return (
                 <button
-                  className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/90 bg-white text-left shadow-[0_10px_28px_rgba(91,14,45,0.08)] transition-all hover:-translate-y-1 hover:border-accent/40 hover:shadow-[0_18px_36px_rgba(91,14,45,0.14)]"
+                  className="ui-card-bounce ui-pop-bounce ui-stagger group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-[#EDE3E7] bg-[#FFFBF8] text-left shadow-2xs hover:border-[#EC742B]/50 hover:bg-white hover:shadow-md"
                   key={tile.title}
                   onClick={() => {
                     if (tile.actionType === "product") {
@@ -228,26 +241,35 @@ function Hero({
                       onScrollToSection(tile.target);
                     }
                   }}
+                  style={{ "--ui-index": index } as CSSProperties}
                   type="button"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-4 -top-4 size-12 rounded-full bg-[#FFF4EC] transition-transform group-hover:scale-125"
-                  />
-                  <div className="relative flex flex-1 flex-col items-center justify-center gap-1.5 px-2 py-3.5 text-center sm:px-3 sm:py-4">
-                    <span className="grid size-10 place-items-center rounded-xl bg-[#FFF4EC] text-[#5B0E2D] ring-1 ring-[#EC742B]/15 transition-colors group-hover:bg-[#5B0E2D] group-hover:text-white sm:size-11">
-                      <Icon aria-hidden="true" className="size-5" />
+                  <div className="relative flex flex-1 flex-col items-center justify-center gap-1.5 px-2 py-3 text-center sm:px-3 sm:py-3.5">
+                    <span className="grid size-9 place-items-center rounded-xl bg-[#FFF4EC] text-[#5B0E2D] ring-1 ring-[#EC742B]/15 transition-colors group-hover:bg-[#5B0E2D] group-hover:text-white sm:size-10">
+                      <Icon aria-hidden="true" className="size-4.5 sm:size-5" />
                     </span>
-                    <span className="text-[10px] font-semibold text-muted-foreground sm:text-[11px]">
+                    <span className="text-[11px] font-medium text-muted-foreground sm:text-xs">
                       {tile.subtitle}
                     </span>
                   </div>
-                  <div className="wawa-gradient px-2 py-2 text-center text-[10px] font-bold leading-tight text-white sm:text-xs">
+                  <div className="wawa-gradient px-2 py-1.5 text-center text-[11px] font-bold leading-tight text-white sm:text-xs">
                     {tile.title}
                   </div>
                 </button>
               );
             })}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EDE3E7] pt-3 text-xs">
+            <span className="font-medium text-muted-foreground">
+              Indicative lender benchmarks · Instant browser estimates
+            </span>
+            <a
+              className="inline-flex items-center gap-1 font-bold text-[#5B0E2D] transition-colors hover:text-[#EC742B]"
+              href="#products"
+            >
+              View rate matrix <ArrowRight aria-hidden="true" className="size-3.5" />
+            </a>
           </div>
         </div>
       </div>
@@ -338,8 +360,8 @@ export function ProductCatalog({
                   aria-pressed={activeFilter === filter}
                   className={
                     activeFilter === filter
-                      ? "wawa-gradient h-9 rounded-full border-0 px-4 text-white shadow-xs"
-                      : "h-9 rounded-full px-4 hover:border-accent/50 hover:bg-brand-tint"
+                      ? "wawa-gradient ui-btn-bounce h-9 rounded-full border-0 px-4 text-white shadow-xs"
+                      : "ui-btn-bounce h-9 rounded-full px-4 hover:border-accent/50 hover:bg-brand-tint"
                   }
                   key={filter}
                   onClick={() => setActiveFilter(filter)}
@@ -362,17 +384,20 @@ export function ProductCatalog({
         </div>
 
         <div aria-live="polite" className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleProducts.map((product) => {
+          {visibleProducts.map((product, index) => {
             const Icon = product.icon;
             const isSelected = product.name === selectedProductName;
             return (
               <article
-                className={`flex h-full flex-col rounded-2xl border bg-card p-6 transition-all ${
+                className={`ui-card-bounce ${
+                  activeFilter === "All" ? "ui-stagger-card" : "ui-enter ui-stagger"
+                } flex h-full flex-col rounded-2xl border bg-card p-6 ${
                   isSelected
                     ? "border-accent shadow-md ring-1 ring-accent/30"
-                    : "border-border hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-md"
+                    : "border-border hover:border-accent/50 hover:shadow-md"
                 }`}
-                key={product.name}
+                key={`${activeFilter}-${product.name}`}
+                style={{ "--ui-index": index } as CSSProperties}
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-tint text-primary ring-1 ring-accent/15">
@@ -380,7 +405,7 @@ export function ProductCatalog({
                   </span>
                   <div className="flex flex-wrap justify-end gap-1.5">
                     {isSelected ? (
-                      <span className="wawa-gradient rounded-full px-2.5 py-1 text-[11px] font-bold text-white">
+                      <span className="wawa-gradient rounded-full px-2.5 py-1 text-xs font-bold text-white">
                         In calculator
                       </span>
                     ) : null}
@@ -420,8 +445,8 @@ export function ProductCatalog({
                 <Button
                   className={
                     isSelected
-                      ? "wawa-gradient wawa-gradient-hover mt-5 h-10 justify-between rounded-full border-0 px-4 text-white"
-                      : "mt-5 h-10 justify-between rounded-full px-4 hover:border-accent hover:bg-brand-tint hover:text-primary"
+                      ? "wawa-gradient wawa-gradient-hover ui-btn-bounce mt-5 h-10 justify-between rounded-full border-0 px-4 text-white"
+                      : "ui-btn-bounce mt-5 h-10 justify-between rounded-full px-4 hover:border-accent hover:bg-brand-tint hover:text-primary"
                   }
                   onClick={() => onChooseProduct(product.name)}
                   type="button"
@@ -454,7 +479,7 @@ export function ProductCatalog({
               const Icon = service.icon;
               return (
                 <article
-                  className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-2xs transition-all hover:border-accent/40 hover:shadow-sm"
+                  className="ui-card-bounce flex flex-col rounded-2xl border border-border bg-card p-6 shadow-2xs hover:border-accent/40 hover:shadow-sm"
                   key={service.title}
                 >
                   <div className="flex items-center gap-3">
@@ -531,12 +556,13 @@ export function HowItWorks() {
           title="Four steps. Zero pressure to rush."
         />
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step) => {
+          {steps.map((step, index) => {
             const Icon = step.icon;
             return (
               <article
-                className="rounded-2xl border border-border bg-white p-6 shadow-2xs transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md"
+                className="ui-card-bounce ui-stagger-card rounded-2xl border border-border bg-white p-6 shadow-2xs hover:border-accent/40 hover:shadow-md"
                 key={step.number}
+                style={{ "--ui-index": index } as CSSProperties}
               >
                 <div className="flex items-center justify-between gap-4">
                   <span className="wawa-gradient inline-flex rounded-full px-3 py-1 font-display text-xs font-extrabold text-white">
@@ -578,7 +604,7 @@ export function ComparisonPrinciples() {
           <p className="text-xs font-bold tracking-wider uppercase text-accent">
             Look beyond the headline
           </p>
-          <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-primary sm:text-4xl">
+          <h2 className="mt-3 font-display text-2xl font-bold leading-tight text-primary sm:text-3xl lg:text-4xl">
             A good comparison weighs the whole picture.
           </h2>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
@@ -659,10 +685,10 @@ export function AboutWawa() {
             <Sparkles aria-hidden="true" className="size-3.5" />
             About Wawa Finance
           </p>
-          <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-primary sm:text-4xl">
+          <h2 className="mt-3 font-display text-2xl font-bold leading-tight text-primary sm:text-3xl lg:text-4xl">
             Built to help you compare before you commit.
           </h2>
-          <p className="mt-4 text-sm leading-6 text-muted-foreground sm:text-base">
+          <p className="mt-4 text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
             Borrowing decisions shape years of cash flow. Wawa Finance brings structured product
             overviews, transparent math and practical lender checklists together in one calm place.
           </p>
@@ -705,16 +731,17 @@ export function Insights() {
           </a>
         </div>
         <div className="mt-9 grid gap-5 md:grid-cols-3">
-          {articles.map((article) => (
+          {articles.map((article, index) => (
             <article
-              className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-2xs transition-all hover:border-accent/40 hover:shadow-sm"
+              className="ui-card-bounce ui-stagger-card flex flex-col rounded-2xl border border-border bg-card p-6 shadow-2xs hover:border-accent/40 hover:shadow-sm"
               key={article.title}
+              style={{ "--ui-index": index } as CSSProperties}
             >
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-bold tracking-wider uppercase text-accent">
                   {article.category}
                 </p>
-                <span className="rounded-full bg-brand-tint px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                <span className="rounded-full bg-brand-tint px-2.5 py-0.5 text-xs font-semibold text-primary">
                   {article.readTime}
                 </span>
               </div>
@@ -806,14 +833,14 @@ export function ClosingCallout() {
             <p className="text-xs font-bold tracking-wider uppercase text-white/80">
               Your next step starts here
             </p>
-            <h2 className="mt-2 max-w-2xl font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+            <h2 className="mt-2 max-w-2xl font-display text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-4xl">
               Start with a clear plan. The rest can follow.
             </h2>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button
               asChild
-              className="h-12 shrink-0 rounded-full bg-white px-6 font-bold text-[#5B0E2D] hover:bg-white/90"
+              className="ui-btn-bounce h-12 shrink-0 rounded-full bg-white px-6 font-bold text-[#5B0E2D] hover:bg-white/90"
             >
               <Link to="/tools">
                 Estimate EMI <Calculator aria-hidden="true" />
@@ -821,7 +848,16 @@ export function ClosingCallout() {
             </Button>
             <Button
               asChild
-              className="h-12 shrink-0 rounded-full border-white/40 bg-transparent px-6 font-bold text-white hover:bg-white/15 hover:text-white"
+              className="ui-btn-bounce h-12 shrink-0 rounded-full border-white/40 bg-transparent px-6 font-bold text-white hover:bg-white/15 hover:text-white"
+              variant="outline"
+            >
+              <Link to="/contact">
+                Contact Us <Mail aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              className="ui-btn-bounce h-12 shrink-0 rounded-full border-white/40 bg-transparent px-6 font-bold text-white hover:bg-white/15 hover:text-white"
               variant="outline"
             >
               <Link to="/products">
@@ -871,7 +907,9 @@ export function WawaFinanceHome() {
       <div id="home">
         <Hero onChooseProduct={chooseProductAndScroll} onScrollToSection={scrollToSection} />
       </div>
-      <ValueStrip />
+      <ScrollReveal>
+        <ValueStrip />
+      </ScrollReveal>
       <ScrollReveal>
         <ProductCatalog
           onChooseProduct={chooseProductAndScroll}

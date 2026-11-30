@@ -190,6 +190,12 @@ describe("WawaFinanceHome & multi-page navigation", () => {
     async () => {
       const router = await renderHomeAndDismissWelcome();
 
+      expect(
+        screen.getAllByRole("link", { name: "Wawa Finance home" }).length,
+      ).toBeGreaterThanOrEqual(1);
+      expect(
+        screen.getAllByRole("link", { name: "Wawa Finance home" }).length,
+      ).toBeGreaterThanOrEqual(1);
       const mainNav = screen.getByRole("navigation", { name: "Main navigation" });
       expect(within(mainNav).getByRole("link", { name: "Home" })).toBeInTheDocument();
       expect(within(mainNav).getByRole("button", { name: "Tools" })).toBeInTheDocument();
@@ -203,14 +209,68 @@ describe("WawaFinanceHome & multi-page navigation", () => {
           name: /Compare financing routes built around real goals/i,
         }),
       ).toBeInTheDocument();
+      expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).not.toBeInTheDocument();
 
       fireEvent.click(within(mainNav).getByRole("link", { name: "Contact" }));
       await waitFor(() => expect(router.state.location.pathname).toBe("/contact"));
       expect(
         await screen.findByRole("heading", {
-          name: /Prepare for your lender conversation with clarity/i,
+          name: /Reach Wawa Finance with complete clarity/i,
         }),
       ).toBeInTheDocument();
+    },
+    FULL_PAGE_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "hides header when scrolling down and sticks back at top when scrolling up",
+    async () => {
+      await renderHomeAndDismissWelcome();
+      const header = document.querySelector("header");
+      expect(header).not.toBeNull();
+      expect(header?.className).toContain("translate-y-0");
+
+      Object.defineProperty(window, "scrollY", { value: 260, writable: true, configurable: true });
+      fireEvent.scroll(window);
+      expect(header?.className).toContain("-translate-y-full");
+
+      Object.defineProperty(window, "scrollY", { value: 180, writable: true, configurable: true });
+      fireEvent.scroll(window);
+      expect(header?.className).toContain("translate-y-0");
+    },
+    FULL_PAGE_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "validates and submits the Contact Us inquiry form locally",
+    async () => {
+      await renderAppAt("/contact");
+
+      fireEvent.click(screen.getByRole("button", { name: /Submit Inquiry/i }));
+      expect(
+        screen.getByText(/Please enter your full name \(at least 2 characters\)\./i),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/Please enter a valid email address\./i)).toBeInTheDocument();
+
+      fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: "Aarav Sharma" } });
+      fireEvent.change(screen.getByLabelText(/Email address/i), {
+        target: { value: "aarav@example.com" },
+      });
+      fireEvent.change(screen.getByLabelText(/Your question/i), {
+        target: { value: "Comparing fixed vs floating home loan tenure options." },
+      });
+      fireEvent.click(screen.getByRole("button", { name: /Submit Inquiry/i }));
+
+      expect(
+        screen.getByRole("heading", { name: /Thank you, Aarav Sharma\./i }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /Send via WhatsApp/i })).toHaveAttribute(
+        "href",
+        expect.stringContaining("https://wa.me/?text="),
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: /Send another inquiry/i }));
+      expect(screen.getByLabelText(/Full name/i)).toHaveValue("");
     },
     FULL_PAGE_TEST_TIMEOUT_MS,
   );
