@@ -1,24 +1,104 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { SiteLayout } from "@/components/site-layout";
 import { WawaFinanceHome } from "@/components/wawa-finance-home";
+import {
+  AboutPage,
+  ContactPage,
+  CreditScorePage,
+  InsightsPage,
+  ProductsPage,
+  ToolsPage,
+} from "@/components/wawa-pages";
 
 const FULL_PAGE_TEST_TIMEOUT_MS = 15_000;
 
-function renderHomeAndDismissWelcome() {
-  render(<WawaFinanceHome />);
-  const closeButton = screen.getByRole("button", { name: "Close loan spotlight popup" });
-  fireEvent.click(closeButton);
+async function renderAppAt(initialPath = "/") {
+  // Use a test root route with SiteLayout so jsdom does not suspend on RootShell stylesheets.
+  const rootRoute = createRootRoute({
+    component: () => (
+      <SiteLayout>
+        <Outlet />
+      </SiteLayout>
+    ),
+  });
+  const indexRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/",
+    component: WawaFinanceHome,
+  });
+  const productsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/products",
+    component: ProductsPage,
+  });
+  const toolsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/tools",
+    component: () => <ToolsPage />,
+  });
+  const creditScoreRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/credit-score",
+    component: CreditScorePage,
+  });
+  const aboutRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/about",
+    component: AboutPage,
+  });
+  const insightsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/insights",
+    component: InsightsPage,
+  });
+  const contactRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/contact",
+    component: ContactPage,
+  });
+
+  const testTree = rootRoute.addChildren([
+    indexRoute,
+    productsRoute,
+    toolsRoute,
+    creditScoreRoute,
+    aboutRoute,
+    insightsRoute,
+    contactRoute,
+  ]);
+  const history = createMemoryHistory({ initialEntries: [initialPath] });
+  const router = createRouter({ routeTree: testTree, history });
+  await router.load();
+
+  render(<RouterProvider router={router} />);
+  return router;
 }
 
-describe("WawaFinanceHome interactions", () => {
+async function renderHomeAndDismissWelcome() {
+  const router = await renderAppAt("/");
+  const closeButton = await screen.findByRole("button", { name: "Close loan spotlight popup" });
+  fireEvent.click(closeButton);
+  return router;
+}
+
+describe("WawaFinanceHome & multi-page navigation", () => {
   it(
     "opens dual spotlight cards automatically on load and supports slide switching and offer CTA",
-    () => {
-      render(<WawaFinanceHome />);
+    async () => {
+      await renderAppAt("/");
 
       expect(
-        screen.getByRole("heading", { name: /Drive Your Dreams with New & EV Car Loans/i }),
+        await screen.findByRole("heading", { name: /Drive Your Dreams with New & EV Car Loans/i }),
       ).toBeInTheDocument();
       expect(
         screen.getByRole("heading", { name: /Special Home Offers\. Smarter Savings\./i }),
@@ -43,8 +123,8 @@ describe("WawaFinanceHome interactions", () => {
 
   it(
     "filters loan products by category",
-    () => {
-      renderHomeAndDismissWelcome();
+    async () => {
+      await renderHomeAndDismissWelcome();
 
       fireEvent.click(screen.getByRole("button", { name: "Education" }));
 
@@ -61,8 +141,8 @@ describe("WawaFinanceHome interactions", () => {
 
   it(
     "updates calculator mode across EMI, budget, and eligibility",
-    () => {
-      renderHomeAndDismissWelcome();
+    async () => {
+      await renderHomeAndDismissWelcome();
 
       expect(screen.getByLabelText("Loan amount in rupees")).toBeInTheDocument();
 
@@ -78,8 +158,8 @@ describe("WawaFinanceHome interactions", () => {
 
   it(
     "loads a chosen loan product into the calculator",
-    () => {
-      renderHomeAndDismissWelcome();
+    async () => {
+      await renderHomeAndDismissWelcome();
 
       Element.prototype.scrollIntoView = () => {};
       fireEvent.click(screen.getByRole("button", { name: /estimate unsecured & personal loan/i }));
@@ -91,8 +171,8 @@ describe("WawaFinanceHome interactions", () => {
 
   it(
     "switches credit score tiers and toggles yearly schedule",
-    () => {
-      renderHomeAndDismissWelcome();
+    async () => {
+      await renderHomeAndDismissWelcome();
 
       fireEvent.click(screen.getByRole("button", { name: /680 – 749/i }));
       expect(
@@ -106,9 +186,9 @@ describe("WawaFinanceHome interactions", () => {
   );
 
   it(
-    "renders floating navbar items and interactive hero showcase tiles",
-    () => {
-      renderHomeAndDismissWelcome();
+    "renders floating navbar items and navigates across dedicated multi-page routes",
+    async () => {
+      const router = await renderHomeAndDismissWelcome();
 
       const mainNav = screen.getByRole("navigation", { name: "Main navigation" });
       expect(within(mainNav).getByRole("link", { name: "Home" })).toBeInTheDocument();
@@ -116,19 +196,29 @@ describe("WawaFinanceHome interactions", () => {
       expect(within(mainNav).getByRole("button", { name: "About Us" })).toBeInTheDocument();
       expect(within(mainNav).getByRole("button", { name: "Guides" })).toBeInTheDocument();
 
-      Element.prototype.scrollIntoView = () => {};
-      fireEvent.click(
-        screen.getByRole("button", { name: /Secured equity Loan Against Property/i }),
-      );
-      expect(screen.getByText(/Estimated EMI · Loan against property/i)).toBeInTheDocument();
+      fireEvent.click(within(mainNav).getByRole("link", { name: "Products" }));
+      await waitFor(() => expect(router.state.location.pathname).toBe("/products"));
+      expect(
+        await screen.findByRole("heading", {
+          name: /Compare financing routes built around real goals/i,
+        }),
+      ).toBeInTheDocument();
+
+      fireEvent.click(within(mainNav).getByRole("link", { name: "Contact" }));
+      await waitFor(() => expect(router.state.location.pathname).toBe("/contact"));
+      expect(
+        await screen.findByRole("heading", {
+          name: /Prepare for your lender conversation with clarity/i,
+        }),
+      ).toBeInTheDocument();
     },
     FULL_PAGE_TEST_TIMEOUT_MS,
   );
 
   it(
     "renders sticky WhatsApp button and toggles quick topic assistant",
-    () => {
-      renderHomeAndDismissWelcome();
+    async () => {
+      await renderHomeAndDismissWelcome();
 
       const waButton = screen.getByRole("button", { name: "Chat on WhatsApp" });
       expect(waButton).toBeInTheDocument();

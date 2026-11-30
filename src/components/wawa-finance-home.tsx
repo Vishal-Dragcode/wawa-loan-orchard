@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   BookOpen,
@@ -8,20 +9,16 @@ import {
   Gauge,
   HandCoins,
   Landmark,
-  Menu,
-  Send,
   ShieldCheck,
   Sparkles,
   TrendingDown,
   Users,
-  X,
 } from "lucide-react";
 
 import homeBuyers from "@/assets/wawa-homebuyers.jpg";
 import { CalculatorTools } from "@/components/calculator-tools";
 import { CreditScoreGuide } from "@/components/credit-score-guide";
 import { WelcomeOffersDialog } from "@/components/welcome-offers-dialog";
-import { WhatsAppStickyButton } from "@/components/whatsapp-sticky-button";
 import {
   Accordion,
   AccordionContent,
@@ -30,183 +27,58 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   articles,
   beyondBorrowingServices,
   categoryFilters,
   faqItems,
-  footerNavItems,
   heroShowcaseTiles,
   loanProducts,
   type CategoryFilter,
   type LoanProduct,
 } from "@/data/wawa-finance-data";
+import { getElementScrollTargetY, prefersReducedMotion } from "@/lib/smooth-scroll";
 
-function BrandMark() {
+export function ScrollReveal({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined" || prefersReducedMotion()) {
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight * 0.95) {
+      return;
+    }
+
+    setVisible(false);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.06, rootMargin: "0px 0px -40px 0px" },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <a
-      aria-label="Wawa Finance home"
-      className="inline-flex shrink-0 items-center gap-2.5"
-      href="#home"
+    <div
+      className={`reveal-section ${visible ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}
+      ref={ref}
     >
-      <span className="wawa-gradient grid size-9 place-items-center rounded-xl font-display text-base font-extrabold text-white shadow-xs">
-        W
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="font-display text-base font-extrabold tracking-tight sm:text-lg">
-          <span className="text-[#5B0E2D]">WAWA</span>{" "}
-          <span className="text-[#EC742B]">FINANCE</span>
-        </span>
-        <span className="mt-0.5 text-[10px] font-medium italic text-muted-foreground">
-          It&apos;s All About Clarity
-        </span>
-      </span>
-    </a>
+      {children}
+    </div>
   );
 }
 
-function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  return (
-    <header className="sticky top-0 z-40 px-4 pt-3.5 sm:px-6 lg:px-8">
-      <div className="mx-auto flex min-h-[62px] max-w-6xl items-center justify-between gap-4 rounded-full border border-border/80 bg-white/95 px-5 py-2 shadow-[0_8px_30px_rgb(91,14,45,0.08)] backdrop-blur sm:px-7">
-        <BrandMark />
-
-        <nav
-          aria-label="Main navigation"
-          className="hidden items-center gap-5 text-sm font-medium lg:flex xl:gap-6"
-        >
-          <a className="font-semibold text-[#EC742B] transition-colors" href="#home">
-            Home
-          </a>
-          <a className="text-foreground/85 transition-colors hover:text-[#5B0E2D]" href="#products">
-            Products
-          </a>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger className="inline-flex cursor-pointer items-center gap-1 text-foreground/85 outline-hidden transition-colors hover:text-[#5B0E2D]">
-              <span>Tools</span>
-              <ChevronDown aria-hidden="true" className="size-3.5 opacity-75" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" className="w-52 rounded-xl p-1.5">
-              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
-                <a href="#tools">EMI Calculator</a>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
-                <a href="#tools">Budget Loan Planner</a>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
-                <a href="#tools">Eligibility Estimator</a>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
-                <a href="#credit-score">Credit Score Readiness</a>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger className="inline-flex cursor-pointer items-center gap-1 text-foreground/85 outline-hidden transition-colors hover:text-[#5B0E2D]">
-              <span>About Us</span>
-              <ChevronDown aria-hidden="true" className="size-3.5 opacity-75" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" className="w-52 rounded-xl p-1.5">
-              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
-                <a href="#about">About Wawa Finance</a>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
-                <a href="#how-it-works">How It Works</a>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
-                <a href="#comparison">Comparison Principles</a>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger className="inline-flex cursor-pointer items-center gap-1 text-foreground/85 outline-hidden transition-colors hover:text-[#5B0E2D]">
-              <span>Guides</span>
-              <ChevronDown aria-hidden="true" className="size-3.5 opacity-75" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" className="w-52 rounded-xl p-1.5">
-              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
-                <a href="#credit-score">Credit Score Tiers</a>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
-                <a href="#beyond-borrowing">Insurance &amp; Banking</a>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
-                <a href="#faq">Common Questions</a>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <a className="text-foreground/85 transition-colors hover:text-[#5B0E2D]" href="#insights">
-            Blog
-          </a>
-          <a className="text-foreground/85 transition-colors hover:text-[#5B0E2D]" href="#contact">
-            Contact
-          </a>
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <Button
-            asChild
-            className="wawa-gradient wawa-gradient-hover hidden h-10 rounded-full border-0 px-6 text-xs font-extrabold tracking-wider uppercase text-white shadow-sm lg:inline-flex"
-          >
-            <a href="#tools">Compare Loans</a>
-          </Button>
-          <Button
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-            className="rounded-full lg:hidden"
-            onClick={() => setMenuOpen((open) => !open)}
-            size="icon"
-            type="button"
-            variant="outline"
-          >
-            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </Button>
-        </div>
-      </div>
-
-      {menuOpen ? (
-        <nav
-          aria-label="Mobile navigation"
-          className="mx-auto mt-2 max-w-6xl rounded-2xl border border-border bg-white p-4 shadow-xl lg:hidden"
-        >
-          <div className="grid gap-1">
-            {footerNavItems.map((item) => (
-              <a
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-foreground hover:bg-brand-tint hover:text-primary"
-                href={item.href}
-                key={item.href}
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </a>
-            ))}
-            <Button
-              asChild
-              className="wawa-gradient wawa-gradient-hover mt-2 h-11 rounded-full border-0 text-xs font-extrabold tracking-wider uppercase text-white"
-            >
-              <a href="#tools" onClick={() => setMenuOpen(false)}>
-                Compare Loans <ArrowRight aria-hidden="true" />
-              </a>
-            </Button>
-          </div>
-        </nav>
-      ) : null}
-    </header>
-  );
-}
-
-function SectionHeading({
+export function SectionHeading({
   eyebrow,
   title,
   description,
@@ -243,14 +115,14 @@ function Hero({
   ];
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF9F4] via-white to-white pb-16 pt-8 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-14">
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5EC] via-[#FFF9F4] to-white pb-12 pt-24 sm:pb-14 sm:pt-28">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-1/3 size-[360px] rounded-full bg-[#EC742B]/8 blur-3xl"
+        className="pointer-events-none absolute -top-20 left-1/3 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(236,116,43,0.12)_0%,transparent_70%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-10 size-[320px] rounded-full bg-[#5B0E2D]/6 blur-3xl"
+        className="pointer-events-none absolute bottom-0 right-10 size-[380px] rounded-full bg-[radial-gradient(circle,rgba(91,14,45,0.09)_0%,transparent_70%)]"
       />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14 lg:px-10">
@@ -383,7 +255,7 @@ function Hero({
   );
 }
 
-function ValueStrip() {
+export function ValueStrip() {
   const values = [
     {
       icon: Landmark,
@@ -432,12 +304,14 @@ function ValueStrip() {
   );
 }
 
-function ProductCatalog({
+export function ProductCatalog({
   selectedProductName,
   onChooseProduct,
+  showPageLink = false,
 }: {
   selectedProductName: string;
   onChooseProduct: (name: string) => void;
+  showPageLink?: boolean;
 }) {
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>("All");
   const visibleProducts = useMemo(
@@ -449,7 +323,7 @@ function ProductCatalog({
   );
 
   return (
-    <section className="scroll-mt-24 py-20 sm:py-24" id="products">
+    <section className="scroll-mt-24 py-12 sm:py-14" id="products">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <SectionHeading
@@ -457,23 +331,33 @@ function ProductCatalog({
             eyebrow="Loan products"
             title="A clear path for every financial milestone."
           />
-          <div aria-label="Filter loan products" className="flex flex-wrap gap-2" role="group">
-            {categoryFilters.map((filter) => (
-              <Button
-                aria-pressed={activeFilter === filter}
-                className={
-                  activeFilter === filter
-                    ? "wawa-gradient h-9 rounded-full border-0 px-4 text-white shadow-xs"
-                    : "h-9 rounded-full px-4 hover:border-accent/50 hover:bg-brand-tint"
-                }
-                key={filter}
-                onClick={() => setActiveFilter(filter)}
-                type="button"
-                variant={activeFilter === filter ? "default" : "outline"}
+          <div className="flex flex-wrap items-center gap-2">
+            <div aria-label="Filter loan products" className="flex flex-wrap gap-2" role="group">
+              {categoryFilters.map((filter) => (
+                <Button
+                  aria-pressed={activeFilter === filter}
+                  className={
+                    activeFilter === filter
+                      ? "wawa-gradient h-9 rounded-full border-0 px-4 text-white shadow-xs"
+                      : "h-9 rounded-full px-4 hover:border-accent/50 hover:bg-brand-tint"
+                  }
+                  key={filter}
+                  onClick={() => setActiveFilter(filter)}
+                  type="button"
+                  variant={activeFilter === filter ? "default" : "outline"}
+                >
+                  {filter}
+                </Button>
+              ))}
+            </div>
+            {showPageLink ? (
+              <Link
+                className="ml-1 inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-accent hover:underline"
+                to="/products"
               >
-                {filter}
-              </Button>
-            ))}
+                Full comparison <ArrowRight aria-hidden="true" className="size-3.5" />
+              </Link>
+            ) : null}
           </div>
         </div>
 
@@ -556,7 +440,7 @@ function ProductCatalog({
           lender, credit profile and tenure.
         </p>
 
-        <div className="mt-14 scroll-mt-24 border-t border-border pt-10" id="beyond-borrowing">
+        <div className="mt-10 scroll-mt-24 border-t border-border pt-8" id="beyond-borrowing">
           <div>
             <p className="text-xs font-bold tracking-wider uppercase text-accent">
               Beyond borrowing
@@ -607,7 +491,7 @@ function ProductCatalog({
   );
 }
 
-function HowItWorks() {
+export function HowItWorks() {
   const steps = [
     {
       number: "01",
@@ -637,7 +521,7 @@ function HowItWorks() {
 
   return (
     <section
-      className="scroll-mt-24 border-y border-border bg-[#FFF9F5] py-20 sm:py-24"
+      className="scroll-mt-24 border-y border-border bg-[#FFF9F5] py-12 sm:py-14"
       id="how-it-works"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -646,7 +530,7 @@ function HowItWorks() {
           eyebrow="How it works"
           title="Four steps. Zero pressure to rush."
         />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step) => {
             const Icon = step.icon;
             return (
@@ -671,7 +555,7 @@ function HowItWorks() {
   );
 }
 
-function ComparisonPrinciples() {
+export function ComparisonPrinciples() {
   const principles = [
     {
       title: "Total cost over headline rate",
@@ -688,7 +572,7 @@ function ComparisonPrinciples() {
   ];
 
   return (
-    <section className="scroll-mt-24 border-t border-border py-20 sm:py-24" id="comparison">
+    <section className="scroll-mt-24 border-t border-border py-12 sm:py-14" id="comparison">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:gap-14 lg:px-10">
         <div>
           <p className="text-xs font-bold tracking-wider uppercase text-accent">
@@ -743,7 +627,7 @@ function ComparisonPrinciples() {
   );
 }
 
-function AboutWawa() {
+export function AboutWawa() {
   const commitments = [
     "All planning numbers are clearly marked as illustrative estimates.",
     "Loan categories are structured around real personal, home and business milestones.",
@@ -753,7 +637,7 @@ function AboutWawa() {
 
   return (
     <section
-      className="scroll-mt-24 border-y border-border bg-brand-tint py-20 sm:py-24"
+      className="scroll-mt-24 border-y border-border bg-brand-tint py-12 sm:py-14"
       id="about"
     >
       <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 md:grid-cols-[0.88fr_1.12fr] md:items-center lg:gap-14 lg:px-10">
@@ -803,9 +687,9 @@ function AboutWawa() {
   );
 }
 
-function Insights() {
+export function Insights() {
   return (
-    <section className="scroll-mt-24 py-20 sm:py-24" id="insights">
+    <section className="scroll-mt-24 py-12 sm:py-14" id="insights">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <SectionHeading
@@ -868,9 +752,9 @@ function Insights() {
   );
 }
 
-function FrequentlyAskedQuestions() {
+export function FrequentlyAskedQuestions() {
   return (
-    <section className="scroll-mt-24 border-y border-border bg-[#FFF9F5] py-20 sm:py-24" id="faq">
+    <section className="scroll-mt-24 border-y border-border bg-[#FFF9F5] py-12 sm:py-14" id="faq">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 md:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:px-10">
         <div>
           <SectionHeading
@@ -883,9 +767,9 @@ function FrequentlyAskedQuestions() {
             className="mt-6 rounded-full border-primary/25 text-primary hover:bg-brand-tint"
             variant="outline"
           >
-            <a href="#tools">
+            <Link to="/tools">
               Try the calculators <ArrowRight aria-hidden="true" />
-            </a>
+            </Link>
           </Button>
         </div>
         <Accordion
@@ -913,9 +797,9 @@ function FrequentlyAskedQuestions() {
   );
 }
 
-function ClosingCallout() {
+export function ClosingCallout() {
   return (
-    <section className="scroll-mt-24 py-16 sm:py-20" id="contact">
+    <section className="scroll-mt-24 py-12 sm:py-14" id="contact">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="wawa-gradient grid gap-6 rounded-3xl px-6 py-10 text-white shadow-lg sm:px-10 sm:py-12 md:grid-cols-[minmax(0,1fr)_auto] md:items-center lg:px-12">
           <div className="min-w-0">
@@ -931,81 +815,23 @@ function ClosingCallout() {
               asChild
               className="h-12 shrink-0 rounded-full bg-white px-6 font-bold text-[#5B0E2D] hover:bg-white/90"
             >
-              <a href="#tools">
+              <Link to="/tools">
                 Estimate EMI <Calculator aria-hidden="true" />
-              </a>
+              </Link>
             </Button>
             <Button
               asChild
               className="h-12 shrink-0 rounded-full border-white/40 bg-transparent px-6 font-bold text-white hover:bg-white/15 hover:text-white"
               variant="outline"
             >
-              <a href="#products">
+              <Link to="/products">
                 Compare loan types <ArrowRight aria-hidden="true" />
-              </a>
+              </Link>
             </Button>
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-function Footer({ onChooseProduct }: { onChooseProduct: (name: string) => void }) {
-  return (
-    <footer className="border-t border-border bg-[#FFF9F5] pb-16 sm:pb-6">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[minmax(0,1.2fr)_auto_auto] lg:items-start lg:gap-14 lg:px-10">
-        <div className="max-w-xl">
-          <BrandMark />
-          <p className="mt-4 text-sm leading-6 text-muted-foreground">
-            Explore loan types, run private EMI and eligibility estimates, and prepare sharper
-            questions before comparing lender quotes.
-          </p>
-          <p className="mt-4 text-xs leading-5 text-muted-foreground">
-            Information and calculator results are for general planning only, not financial advice
-            or a loan offer. Rates, fees, eligibility and approval are set by the lender. Please
-            confirm current terms directly with the relevant financial institution.
-          </p>
-        </div>
-
-        <nav aria-label="Footer loan shortcuts" className="grid gap-2.5 text-sm">
-          <p className="font-display text-xs font-bold tracking-wider uppercase text-primary">
-            Popular calculators
-          </p>
-          {loanProducts.slice(0, 4).map((product) => (
-            <button
-              className="cursor-pointer text-left text-muted-foreground transition-colors hover:text-accent"
-              key={product.name}
-              onClick={() => onChooseProduct(product.name)}
-              type="button"
-            >
-              {product.name}
-            </button>
-          ))}
-        </nav>
-
-        <nav aria-label="Footer navigation" className="grid gap-2.5 text-sm">
-          <p className="font-display text-xs font-bold tracking-wider uppercase text-primary">
-            Explore
-          </p>
-          {footerNavItems.map((item) => (
-            <a
-              className="text-muted-foreground transition-colors hover:text-accent"
-              href={item.href}
-              key={item.href}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      </div>
-      <div className="border-t border-border">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-4 text-xs text-muted-foreground sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
-          <span>© {new Date().getFullYear()} Wawa Finance. All rights reserved.</span>
-          <span>Clear choices. Confident next steps.</span>
-        </div>
-      </div>
-    </footer>
   );
 }
 
@@ -1028,43 +854,35 @@ export function WawaFinanceHome() {
     setTermYears(found.defaultTermYears);
   }
 
-  function chooseProductAndScroll(name: string) {
-    applyProductPreset(name);
-    document.getElementById("tools")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  function scrollToSection(sectionId: string) {
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    window.scrollTo({ top: getElementScrollTargetY(el), behavior: "smooth" });
   }
 
-  function scrollToSection(sectionId: string) {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  function chooseProductAndScroll(name: string) {
+    applyProductPreset(name);
+    scrollToSection("tools");
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <a
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-3 focus:text-foreground"
-        href="#main"
-      >
-        Skip to content
-      </a>
-      <Header />
+    <>
       <WelcomeOffersDialog onChooseProduct={chooseProductAndScroll} />
-      <WhatsAppStickyButton />
-      <a
-        className="wawa-gradient wawa-gradient-hover fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 items-center gap-2 rounded-l-xl px-4 py-2.5 text-xs font-bold text-white shadow-lg md:inline-flex"
-        href="#tools"
-      >
-        <Send aria-hidden="true" className="size-3.5" />
-        <span>Quick EMI</span>
-      </a>
-      <main id="main">
-        <div id="home">
-          <Hero onChooseProduct={chooseProductAndScroll} onScrollToSection={scrollToSection} />
-        </div>
-        <ValueStrip />
+      <div id="home">
+        <Hero onChooseProduct={chooseProductAndScroll} onScrollToSection={scrollToSection} />
+      </div>
+      <ValueStrip />
+      <ScrollReveal>
         <ProductCatalog
           onChooseProduct={chooseProductAndScroll}
           selectedProductName={selectedProduct.name}
+          showPageLink
         />
+      </ScrollReveal>
+      <ScrollReveal>
         <HowItWorks />
+      </ScrollReveal>
+      <ScrollReveal>
         <CalculatorTools
           annualRate={annualRate}
           onAnnualRateChange={setAnnualRate}
@@ -1075,14 +893,25 @@ export function WawaFinanceHome() {
           selectedProduct={selectedProduct}
           termYears={termYears}
         />
+      </ScrollReveal>
+      <ScrollReveal>
         <CreditScoreGuide />
+      </ScrollReveal>
+      <ScrollReveal>
         <ComparisonPrinciples />
+      </ScrollReveal>
+      <ScrollReveal>
         <AboutWawa />
+      </ScrollReveal>
+      <ScrollReveal>
         <Insights />
+      </ScrollReveal>
+      <ScrollReveal>
         <FrequentlyAskedQuestions />
+      </ScrollReveal>
+      <ScrollReveal>
         <ClosingCallout />
-      </main>
-      <Footer onChooseProduct={chooseProductAndScroll} />
-    </div>
+      </ScrollReveal>
+    </>
   );
 }

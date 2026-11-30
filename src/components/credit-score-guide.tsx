@@ -10,7 +10,7 @@ export function CreditScoreGuide() {
     creditScoreTiers.find((tier) => tier.id === activeTierId) ?? creditScoreTiers[0]!;
 
   return (
-    <section className="scroll-mt-24 py-20 sm:py-24" id="credit-score">
+    <section className="scroll-mt-24 py-12 sm:py-14" id="credit-score">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-14">
           <div>

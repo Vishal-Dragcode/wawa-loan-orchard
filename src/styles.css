@@ -91,10 +91,10 @@
   }
 
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: 6rem;
     scrollbar-width: none;
     -ms-overflow-style: none;
+    overscroll-behavior-y: smooth;
   }
 
   html::-webkit-scrollbar {
@@ -173,6 +173,13 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+.reveal-section {
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 @media (prefers-reduced-motion: reduce) {

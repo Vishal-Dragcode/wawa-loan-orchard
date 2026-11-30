@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Banknote, CalendarRange, CheckCircle2, ChevronDown, Info } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -93,6 +93,7 @@ type CalculatorToolsProps = {
   onAnnualRateChange: (value: number) => void;
   termYears: number;
   onTermYearsChange: (value: number) => void;
+  initialMode?: ToolMode;
 };
 
 export function CalculatorTools({
@@ -104,8 +105,13 @@ export function CalculatorTools({
   onAnnualRateChange,
   termYears,
   onTermYearsChange,
+  initialMode = "emi",
 }: CalculatorToolsProps) {
-  const [mode, setMode] = useState<ToolMode>("emi");
+  const [mode, setMode] = useState<ToolMode>(initialMode);
+
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
   const [monthlyBudget, setMonthlyBudget] = useState(25_000);
   const [monthlyIncome, setMonthlyIncome] = useState(120_000);
   const [existingEmis, setExistingEmis] = useState(12_000);
@@ -158,7 +164,7 @@ export function CalculatorTools({
 
   return (
     <section
-      className="scroll-mt-24 bg-gradient-to-br from-[#470922] via-[#5B0E2D] to-[#7A1837] py-20 text-white sm:py-24"
+      className="scroll-mt-24 bg-gradient-to-br from-[#470922] via-[#5B0E2D] to-[#7A1837] py-12 text-white sm:py-14"
       id="tools"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
