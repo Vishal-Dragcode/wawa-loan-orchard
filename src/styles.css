@@ -1,4 +1,4 @@
-/* Tailwind v4 theme and shared design tokens for Wawa Finance. */
+/* Tailwind v4 theme and shared design tokens for Wawa Finance (Burgundy & Sunset Orange theme). */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -36,53 +36,53 @@
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.992 0.006 150);
-  --foreground: oklch(0.245 0.036 163);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.245 0.036 163);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.245 0.036 163);
-  --primary: oklch(0.4 0.09 164);
-  --primary-foreground: oklch(0.99 0.005 140);
-  --secondary: oklch(0.94 0.02 154);
-  --secondary-foreground: oklch(0.29 0.06 164);
-  --muted: oklch(0.97 0.012 152);
-  --muted-foreground: oklch(0.52 0.024 162);
-  --accent: oklch(0.91 0.13 112);
-  --accent-foreground: oklch(0.26 0.05 164);
-  --destructive: oklch(0.57 0.2 28);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.91 0.018 154);
-  --input: oklch(0.91 0.018 154);
-  --ring: oklch(0.55 0.085 164);
-  --highlight: oklch(0.72 0.16 47);
-  --brand-tint: oklch(0.95 0.035 150);
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #1f171b;
+  --card: #ffffff;
+  --card-foreground: #1f171b;
+  --popover: #ffffff;
+  --popover-foreground: #1f171b;
+  --primary: #5b0e2d;
+  --primary-foreground: #ffffff;
+  --secondary: #fdf2ea;
+  --secondary-foreground: #5b0e2d;
+  --muted: #f9f6f7;
+  --muted-foreground: #5c5056;
+  --accent: #ec742b;
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #ede3e7;
+  --input: #e5d8dd;
+  --ring: #ec742b;
+  --highlight: #ec742b;
+  --brand-tint: #fff4ec;
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.19 0.025 164);
-  --foreground: oklch(0.97 0.01 145);
-  --card: oklch(0.235 0.032 164);
-  --card-foreground: oklch(0.97 0.01 145);
-  --popover: oklch(0.235 0.032 164);
-  --popover-foreground: oklch(0.97 0.01 145);
-  --primary: oklch(0.8 0.095 151);
-  --primary-foreground: oklch(0.2 0.04 164);
-  --secondary: oklch(0.3 0.035 164);
-  --secondary-foreground: oklch(0.96 0.01 145);
-  --muted: oklch(0.27 0.03 164);
-  --muted-foreground: oklch(0.74 0.025 155);
-  --accent: oklch(0.82 0.13 112);
-  --accent-foreground: oklch(0.2 0.04 164);
-  --destructive: oklch(0.65 0.18 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.72 0.06 155);
-  --highlight: oklch(0.78 0.15 55);
-  --brand-tint: oklch(0.28 0.04 160);
+  --background: #170a10;
+  --foreground: #faf5f7;
+  --card: #221018;
+  --card-foreground: #faf5f7;
+  --popover: #221018;
+  --popover-foreground: #faf5f7;
+  --primary: #f18842;
+  --primary-foreground: #220913;
+  --secondary: #341724;
+  --secondary-foreground: #fdeee4;
+  --muted: #2a141e;
+  --muted-foreground: #cbb8c0;
+  --accent: #f18842;
+  --accent-foreground: #220913;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgb(255 255 255 / 12%);
+  --input: rgb(255 255 255 / 18%);
+  --ring: #f18842;
+  --highlight: #f59553;
+  --brand-tint: #2d131f;
 }
 
 @layer base {
@@ -92,7 +92,13 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 6rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   body {
@@ -100,6 +106,8 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
 
   button,
@@ -111,6 +119,60 @@
     background: var(--accent);
     color: var(--accent-foreground);
   }
+
+  input[type="range"].wawa-range {
+    height: 6px;
+    appearance: none;
+    border-radius: 9999px;
+    background: var(--border);
+    cursor: pointer;
+  }
+
+  input[type="range"].wawa-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #ec742b;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 2px 6px rgb(91 14 45 / 0.35);
+    transition: transform 0.15s ease;
+  }
+
+  input[type="range"].wawa-range::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  input[type="range"].wawa-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #ec742b;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 2px 6px rgb(91 14 45 / 0.35);
+  }
+}
+
+.wawa-gradient {
+  background-image: linear-gradient(95deg, #5b0e2d 0%, #8f1d3e 48%, #ec742b 100%);
+}
+
+.wawa-gradient-hover:hover {
+  background-image: linear-gradient(95deg, #4b0b25 0%, #7c1835 48%, #de661f 100%);
+}
+
+.wawa-dot-grid {
+  background-image: radial-gradient(rgb(91 14 45 / 0.16) 1.5px, transparent 1.5px);
+  background-size: 12px 12px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
